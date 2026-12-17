@@ -1,6 +1,7 @@
 """Single-Source Capacitated Facility Location Problem (SSCFLP) package."""
 
 from .greedy import greedy1, greedy2
+from .local_search import local_search
 from .milp import solve_milp
 from .models import CFLPInstance, CFLPSolution
 from .parser import parse_capopt, parse_orlib_cflp
@@ -23,4 +24,5 @@ __all__ = [
     "solve_milp",
     "greedy1",
     "greedy2",
+    "local_search",
 ]
