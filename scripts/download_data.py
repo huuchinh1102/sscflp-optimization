@@ -1,7 +1,5 @@
-"""Download starter OR-Library Capacitated Warehouse Location (CFLP) datasets.
-
-Source: https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html
-"""
+# Downloads OR-Library CFLP files into data/
+# https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html
 
 from __future__ import annotations
 
@@ -13,32 +11,31 @@ import urllib.request
 BASE_URL = "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/"
 
 STARTER_FILES = [
-    # 16x50 SSCFLP-feasible (Problem set VI, cap=15000)
+    # 16x50, s_i = 15000
     "cap61.txt",
     "cap62.txt",
     "cap63.txt",
     "cap64.txt",
-    # 25x50 SSCFLP-feasible (Problem set IX, cap=15000)
+    # 25x50
     "cap91.txt",
     "cap92.txt",
     "cap93.txt",
     "cap94.txt",
-    # 50x50 SSCFLP-feasible (Problem set XII, cap=15000)
+    # 50x50
     "cap121.txt",
     "cap122.txt",
     "cap123.txt",
     "cap124.txt",
-    # 100x1000 large-scale SSCFLP-feasible (uses capacity override, e.g. 8000)
+    # 100x1000, needs capacity_override (e.g. 8000)
     "capa.txt",
-    # 16x50 known SSCFLP-infeasible (for testing infeasibility detection)
+    # no single-source solution, used to test infeasible detection
     "cap41.txt",
-    # Reference optimal values (multi-source CFLP lower bounds)
+    # multi-source optima (lower bounds for us)
     "capopt.txt",
 ]
 
 
 def _all_orlib_files() -> list[str]:
-    """Build the complete list of OR-Library CFLP benchmark files."""
     files: list[str] = []
     for set_idx in range(4, 14):
         for variant in range(1, 5):
@@ -52,10 +49,6 @@ def download_files(
     output_dir: Path,
     force: bool = False,
 ) -> tuple[int, int, list[str]]:
-    """Download each file in `filenames` into `output_dir`.
-
-    Returns (downloaded_count, skipped_count, failed_files).
-    """
     output_dir.mkdir(parents=True, exist_ok=True)
     downloaded = 0
     skipped = 0
