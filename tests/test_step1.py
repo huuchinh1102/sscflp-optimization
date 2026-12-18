@@ -1,4 +1,4 @@
-"""Step 1 verification: OR-Library parsing, instance validation, and solution verifier tests."""
+# step 1: parser, instance checks and verifier
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from src.verifier import (
 
 
 def _build_trivial_feasible_solution(instance: CFLPInstance) -> CFLPSolution:
-    """Construct a simple valid SSCFLP solution (first-fit decreasing) for verifier testing."""
+    # quick first-fit decreasing solution, just to have something valid to verify
     remaining = list(instance.capacities)
     open_fac = [False] * instance.m
     assignment = [-1] * instance.n
@@ -48,7 +48,6 @@ def _build_trivial_feasible_solution(instance: CFLPInstance) -> CFLPSolution:
 
 
 def test_orlib_instances(data_dir: Path) -> None:
-    """Parse and validate all downloaded OR-Library instances and print summary table."""
     capopt_path = data_dir / "capopt.txt"
     assert capopt_path.exists(), f"Missing {capopt_path}"
     optima = parse_capopt(capopt_path)
@@ -115,7 +114,7 @@ def test_orlib_instances(data_dir: Path) -> None:
 
 
 def test_verifier_unit_cases() -> None:
-    """Run synthetic positive and negative tests on verify_solution, feasibility, and parser edge cases."""
+    # small hand-made cases, valid and broken on purpose
     inst = CFLPInstance(
         name="synthetic_2x3",
         m=2,
