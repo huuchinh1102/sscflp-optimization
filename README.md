@@ -1,131 +1,112 @@
-# Single-Source Capacitated Facility Location Problem (SSCFLP)
+# SSCFLP – Single-Source Capacitated Facility Location
 
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![OR-Tools](https://img.shields.io/badge/Solver-OR--Tools%20(SCIP%2FCBC)-0F9D58)
-![License](https://img.shields.io/badge/License-MIT-blue)
+Project 1 (topic 4). Choose which warehouses to open and assign every store to exactly one open
+warehouse, without going over capacity, at minimum total cost. Three approaches are compared on
+the OR-Library capacitated warehouse location data:
 
-A clean, modular Python implementation and empirical benchmark suite for the **Single-Source Capacitated Facility Location Problem (SSCFLP)**, comparing:
+1. Exact MILP with OR-Tools (SCIP)
+2. Two greedy heuristics
+3. Local search starting from the greedy solutions
 
-1. **Exact MILP** using Google OR-Tools (`SCIP` / `CBC`)
-2. **Constructive Greedy Heuristics** (Greedy 1: cost-benefit facility opening; Greedy 2: hardest-customer-first assignment)
-3. **Local Search** with four neighborhood moves (**Reassignment**, **Close Facility**, **Open + Reassign**, **Swap**) accelerated by incremental $\Delta$-objective evaluation
-
-Evaluated on standard **OR-Library** capacitated warehouse location benchmarks.
-
----
-
-## Mathematical Formulation (MILP)
-
-Let:
-- $I$: set of candidate facility locations ($|I| = m$)
-- $J$: set of customers ($|J| = n$)
-- $f_i$: fixed cost to open facility $i \in I$
-- $s_i$: capacity of facility $i \in I$
-- $d_j$: demand of customer $j \in J$
-- $c_{ij}$: service cost of supplying all demand of customer $j$ from facility $i$
-
-Decision variables:
-- $y_i \in \{0, 1\}$: $1$ if facility $i$ is opened, $0$ otherwise
-- $x_{ij} \in \{0, 1\}$: $1$ if customer $j$ is served by facility $i$, $0$ otherwise
+## Model
 
 $$
-\min \sum_{i \in I} f_i y_i + \sum_{i \in I} \sum_{j \in J} c_{ij} x_{ij}
+\min \sum_{i} f_i y_i + \sum_{i}\sum_{j} c_{ij} x_{ij}
 $$
-
-subject to:
 
 $$
 \begin{aligned}
-\sum_{i \in I} x_{ij} &= 1 && \forall j \in J && \text{(each customer assigned to exactly one facility)} \\
-\sum_{j \in J} d_j x_{ij} &\le s_i y_i && \forall i \in I && \text{(facility capacity limit)} \\
-x_{ij} &\le y_i && \forall i \in I, \forall j \in J && \text{(assign only to open facilities)} \\
-x_{ij}, y_i &\in \{0, 1\} && \forall i \in I, \forall j \in J
+\textstyle\sum_{i} x_{ij} &= 1 && \forall j \\
+\textstyle\sum_{j} d_j x_{ij} &\le s_i y_i && \forall i \\
+x_{ij} &\le y_i && \forall i, j \\
+x_{ij}, y_i &\in \{0, 1\}
 \end{aligned}
 $$
 
----
+$f_i$ opening cost, $s_i$ capacity, $d_j$ demand, $c_{ij}$ cost of serving customer $j$ from facility $i$.
+The $x_{ij} \le y_i$ constraint is redundant given the capacity constraint, but it makes the LP
+relaxation tighter so SCIP solves faster.
 
-## Roadmap & Implementation Status
+## Algorithms
 
-- [x] **Step 1**: Core data models, OR-Library parser, structural & SSCFLP feasibility verifier, and unit tests
-- [ ] **Step 2**: Exact MILP solver via OR-Tools (`SCIP` / `CBC`)
-- [ ] **Step 3**: Constructive Greedy heuristics (`Greedy 1` & `Greedy 2`)
-- [ ] **Step 4**: Local Search (`Reassignment`, `Close`, `Open + Reassign`, `Swap`) with incremental $\Delta$ evaluation
-- [ ] **Step 5**: Benchmark runner & comparative report across OR-Library instances
+- **Greedy 1**: repeatedly open the closed facility with the best ratio
+  (opening cost + service cost) / demand served, over the customers not assigned yet.
+- **Greedy 2**: customers by decreasing demand; each one goes where the extra cost is smallest:
+  $c_{ij}$ if $i$ is already open, $f_i + c_{ij}$ if not.
+- **Local search**: 4 moves – reassign one customer, close a facility, open a facility and pull
+  customers to it, swap (close $i$, open $k$). Each move is evaluated with a delta instead of
+  recomputing the objective, e.g. moving $j$ from $i$ to $k$: $\Delta = c_{kj} - c_{ij}$,
+  plus $f_k$ if $k$ was closed, minus $f_i$ if $i$ becomes empty. Stops when no move improves.
 
----
+## Results
 
-## Benchmark Dataset Note (OR-Library)
+12 instances (cap61–64: 16×50, cap91–94: 25×50, cap121–124: 50×50). Gap is % above the MILP optimum.
 
-> [!NOTE]
-> **Single-Source vs. Multi-Source CFLP on OR-Library:**
-> The OR-Library datasets (`cap41`–`cap134`, `capa`–`capc`) were originally introduced for the **Multi-Source CFLP** ($x_{ij} \in [0, 1]$), where a customer's demand can be split across multiple facilities.
-> - Instances with $s_i = 5000$ (`cap41`–`cap44`, `cap81`–`cap84`, `cap111`–`cap114`) are **strictly infeasible for SSCFLP** because customers 10 ($d = 5495$) and 33 ($d = 12912$) exceed every facility's capacity.
-> - Instances with $s_i = 15000$ (`cap61`–`cap64`, `cap91`–`cap94`, `cap121`–`cap124`) and `capa`–`capc` (with capacity overrides $\ge \max_j d_j$) satisfy single-source feasibility.
-> - Optimal values in `capopt.txt` correspond to the multi-source relaxation and therefore serve as valid **lower bounds** ($Z_{\text{multi}} \le Z_{\text{single}}$) for SSCFLP.
+| Instance | MILP optimum | Greedy 1 | G1 + LS | Greedy 2 | G2 + LS |
+|---|---:|---:|---:|---:|---:|
+| cap61 | 932,615.75 | 17.30 | 0.00 | 2.01 | 0.17 |
+| cap62 | 977,799.40 | 24.30 | 0.00 | 9.18 | 0.00 |
+| cap63 | 1,014,099.61 | 18.33 | 0.00 | 13.23 | 0.00 |
+| cap64 | 1,053,197.44 | 22.93 | 0.58 | 20.48 | 0.58 |
+| cap91 | 796,648.44 | 5.03 | 0.11 | 2.11 | 0.31 |
+| cap92 | 858,109.33 | 7.22 | 0.00 | 4.26 | 0.07 |
+| cap93 | 900,760.11 | 7.17 | 0.91 | 7.12 | 1.60 |
+| cap94 | 950,608.43 | 12.52 | 0.35 | 10.12 | 1.47 |
+| cap121 | 793,439.56 | 4.62 | 0.11 | 2.52 | 0.62 |
+| cap122 | 854,900.45 | 7.32 | 0.00 | 4.65 | 0.07 |
+| cap123 | 898,266.08 | 8.29 | 0.69 | 7.42 | 1.75 |
+| cap124 | 950,608.43 | 12.01 | 0.67 | 10.12 | 1.74 |
+| **average** | | **12.25** | **0.28** | **7.77** | **0.70** |
 
----
+Average time per instance: MILP ~0.3 s, greedy < 0.01 s, greedy + local search ~0.02 s.
+Full numbers are in `results/benchmark.csv`.
 
-## Project Structure
+What the table shows:
+- Greedy 2 is better than Greedy 1 on its own, but Greedy 1 gives a better starting point for local search.
+- Local search closes almost the whole gap (5 instances reach the optimum) and is ~15× faster than MILP.
+- The gap left after local search is a local optimum: e.g. on a small 2×3 test case local search
+  stops at 270 while the optimum is 262, because escaping needs two customers to swap facilities
+  at the same time, which none of the 4 moves does.
+
+## Note on the data
+
+The OR-Library files were made for the multi-source version, where a customer's demand can be split.
+- cap41–44, cap81–84, cap111–114 ($s_i = 5000$) have no single-source solution: two customers
+  have demand larger than every capacity. cap41 is only used to check that this is detected.
+- `capopt.txt` gives multi-source optima, so for this problem they are only lower bounds.
+  That is why the MILP optimum is sometimes a bit higher than the `capopt` value.
+
+## Structure
 
 ```text
-sscflp-optimization/
-├── data/                   # Downloaded OR-Library .txt files (gitignored)
-│   └── .gitkeep
-├── scripts/
-│   └── download_data.py    # OR-Library dataset downloader (--all / --force)
-├── src/
-│   ├── __init__.py
-│   ├── models.py           # CFLPInstance & CFLPSolution dataclasses
-│   ├── parser.py           # OR-Library & capopt.txt parsers
-│   └── verifier.py         # Structural validation, feasibility check & solution verifier
-├── tests/
-│   └── test_step1.py       # Step 1 verification & unit tests
-├── .gitignore
-├── LICENSE
-├── README.md
-└── requirements.txt
+src/
+  models.py        CFLPInstance, CFLPSolution
+  parser.py        reads OR-Library files and capopt.txt
+  verifier.py      instance checks, objective, solution checker
+  milp.py          solve_milp
+  greedy.py        greedy1, greedy2
+  local_search.py  local_search (4 moves, delta evaluation)
+scripts/
+  download_data.py
+  benchmark.py     runs everything, writes results/benchmark.csv
+tests/
+  test_step1.py … test_step4.py
 ```
 
----
+## Running
 
-## Quick Start
-
-### 1. Create virtual environment & install dependencies
-
-**Windows (PowerShell):**
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+
+python scripts/download_data.py   # data goes to data/
+python tests/test_step4.py        # or any test_stepN.py
+python scripts/benchmark.py
 ```
-
-**Linux / macOS:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Download OR-Library benchmark data
-
-```bash
-# Starter suite (cap61-64, cap91-94, cap121-124, capa, cap41, capopt)
-python scripts/download_data.py
-
-# Or download the full OR-Library CFLP suite (cap41..cap134, capa..capc, capopt)
-python scripts/download_data.py --all
-```
-
-### 3. Run Step 1 verification tests
-
-```bash
-python tests/test_step1.py
-```
-
----
 
 ## References
 
-- J. E. Beasley (1988), *"An algorithm for solving large capacitated warehouse location problems"*, European Journal of Operational Research, 33(3), 314–325.
-- OR-Library — Capacitated Warehouse Location: https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html
+- J. E. Beasley (1988), "An algorithm for solving large capacitated warehouse location problems",
+  European Journal of Operational Research 33(3), 314–325.
+- OR-Library, capacitated warehouse location: https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html
