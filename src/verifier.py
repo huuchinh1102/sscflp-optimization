@@ -1,5 +1,3 @@
-"""Instance validation and solution verification for SSCFLP (Đề 4)."""
-
 from __future__ import annotations
 
 import math
@@ -8,10 +6,7 @@ from .models import CFLPInstance, CFLPSolution
 
 
 def validate_instance(instance: CFLPInstance) -> list[str]:
-    """Validate structural dimensions and numeric validity of an instance.
-
-    Returns a list of human-readable error strings (empty if valid).
-    """
+    # returns a list of problems, empty means ok
     errors: list[str] = []
 
     if instance.m <= 0:
@@ -68,12 +63,9 @@ def validate_instance(instance: CFLPInstance) -> list[str]:
 
 
 def check_sscflp_necessary_feasibility(instance: CFLPInstance) -> tuple[bool, list[str]]:
-    """Check necessary feasibility conditions for Single-Source CFLP (x_ij in {0, 1}).
-
-    Returns (is_potentially_feasible, reasons).
-    Note: Some OR-Library files (e.g., cap41, cap81, cap111) are multi-source
-    feasible but strictly SSCFLP-infeasible because max(d_j) > max(s_i).
-    """
+    # Only necessary conditions: passing doesn't prove a solution exists.
+    # cap41/81/111 fail here: some d_j is bigger than every s_i, which is fine
+    # for multi-source but impossible when a customer can't be split.
     reasons: list[str] = []
 
     if instance.total_capacity < instance.total_demand:
@@ -95,7 +87,6 @@ def compute_objective(
     open_facilities: list[bool],
     assignment: list[int],
 ) -> float:
-    """Compute SSCFLP objective: sum_i f_i * y_i + sum_j c_{assignment[j], j}."""
     fixed_total = sum(
         instance.fixed_costs[i]
         for i, is_open in enumerate(open_facilities)
@@ -112,10 +103,8 @@ def verify_solution(
     solution: CFLPSolution,
     tol: float = 1e-6,
 ) -> tuple[bool, list[str], float]:
-    """Verify all SSCFLP constraints and objective consistency for a candidate solution.
-
-    Returns (is_valid, errors, recomputed_objective).
-    """
+    # checks every constraint and that the reported objective is right
+    # returns (ok, errors, recomputed objective)
     errors: list[str] = []
 
     if len(solution.open_facilities) != instance.m:
