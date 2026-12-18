@@ -1,5 +1,3 @@
-"""Parsers for OR-Library Capacitated Warehouse Location (CFLP) datasets."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,14 +9,10 @@ def parse_orlib_cflp(
     file_path: str | Path,
     capacity_override: float | None = None,
 ) -> CFLPInstance:
-    """Parse an OR-Library CFLP data file into a CFLPInstance.
-
-    Format specification (capinfo.html):
-    - m, n
-    - For each facility i in 0..m-1: capacity_i, fixed_cost_i
-      (capacity may be the literal string "capacity" for uncapacitated/scaled files)
-    - For each customer j in 0..n-1: demand_j, followed by c_{0,j} .. c_{m-1,j}
-    """
+    # OR-Library format (capinfo.html):
+    #   m n
+    #   m lines: capacity fixed_cost   (capa/b/c write the word "capacity" instead of a number)
+    #   n blocks: demand_j, then c_0j ... c_(m-1)j
     path = Path(file_path)
     tokens = path.read_text(encoding="utf-8").split()
     if len(tokens) < 2:
@@ -78,11 +72,7 @@ def parse_orlib_cflp(
 
 
 def parse_capopt(file_path: str | Path) -> dict[str, float]:
-    """Parse OR-Library capopt.txt into a mapping of instance_name -> multi-source optimal value.
-
-    Note: OR-Library capopt.txt values correspond to the multi-source CFLP
-    (continuous assignment), which serves as a valid lower bound for SSCFLP.
-    """
+    # capopt.txt holds multi-source optima, so they are only lower bounds for SSCFLP
     path = Path(file_path)
     optima: dict[str, float] = {}
     current_group: str | None = None
@@ -93,7 +83,7 @@ def parse_capopt(file_path: str | Path) -> dict[str, float]:
             continue
 
         parts = line.split()
-        # Standard entries: "cap41       1040444.375"
+        # normal line: "cap41       1040444.375"
         if parts[0].lower().startswith("cap") and len(parts) >= 2:
             name = parts[0].lower()
             current_group = name
@@ -107,7 +97,7 @@ def parse_capopt(file_path: str | Path) -> dict[str, float]:
                 optima[f"{name}_cap{cap_label}"] = val
             else:
                 optima[name] = val
-        # Continuation lines for capa/capb/capc: "18438046.543 (capacity 10000)"
+        # capa/b/c have extra lines like "18438046.543 (capacity 10000)"
         elif current_group in {"capa", "capb", "capc"} and len(parts) >= 3 and parts[1].lower() == "(capacity":
             try:
                 val = float(parts[0])
