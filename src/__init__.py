@@ -1,5 +1,3 @@
-"""Single-Source Capacitated Facility Location Problem (SSCFLP) package."""
-
 from .greedy import greedy1, greedy2
 from .local_search import local_search
 from .milp import solve_milp

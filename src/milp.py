@@ -22,7 +22,6 @@ def solve_milp(
     solver_name: str = "SCIP",
     time_limit: float | None = 60.0,
 ) -> CFLPSolution:
-    """Solve SSCFLP exactly using OR-Tools MILP solver."""
     solver = pywraplp.Solver.CreateSolver(solver_name)
     if solver is None:
         raise RuntimeError(f"OR-Tools solver '{solver_name}' is not available.")
