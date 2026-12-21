@@ -49,10 +49,10 @@ def parse_orlib_cflp(
     costs: list[list[float]] = [[0.0] * n for _ in range(m)]
 
     for j in range(n):
-        demands[j] = float(tokens[idx])
+        demands[j] = float(tokens[idx])  # nhu cầu khách j
         idx += 1
         for i in range(m):
-            costs[i][j] = float(tokens[idx])
+            costs[i][j] = float(tokens[idx])  # chi phí kho i phục vụ khách j
             idx += 1
 
     if idx != len(tokens):
