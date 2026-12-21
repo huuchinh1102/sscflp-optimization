@@ -56,14 +56,15 @@ relaxation tighter so SCIP solves faster.
 | cap122 | 854,900.45 | 7.32 | 0.00 | 4.65 | 0.07 |
 | cap123 | 898,266.08 | 8.29 | 0.69 | 7.42 | 1.75 |
 | cap124 | 950,608.43 | 12.01 | 0.67 | 10.12 | 1.74 |
-| **average** | | **12.25** | **0.28** | **7.77** | **0.70** |
+| **average** | | **12.26** | **0.28** | **7.77** | **0.70** |
 
-Average time per instance: MILP ~0.3 s, greedy < 0.01 s, greedy + local search ~0.02 s.
+Average time per instance (median of 3 runs): MILP ~0.8 s, greedy ~0.01 s, greedy + local search ~0.02–0.05 s.
+MILP time varies a lot between runs (cap94 took 1.2–3.0 s on the same machine).
 Full numbers are in `results/benchmark.csv`.
 
 What the table shows:
 - Greedy 2 is better than Greedy 1 on its own, but Greedy 1 gives a better starting point for local search.
-- Local search closes almost the whole gap (5 instances reach the optimum) and is ~15× faster than MILP.
+- Local search closes almost the whole gap (5 instances reach the optimum) and is ~16× faster than MILP.
 - The gap left after local search is a local optimum: e.g. on a small 2×3 test case local search
   stops at 270 while the optimum is 262, because escaping needs two customers to swap facilities
   at the same time, which none of the 4 moves does.
