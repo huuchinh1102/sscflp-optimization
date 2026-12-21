@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import statistics
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from src import greedy1, greedy2, local_search, parse_orlib_cflp, solve_milp, ve
 
 INSTANCES = [f"cap{k}{s}" for k in (6, 9, 12) for s in (1, 2, 3, 4)]
 ALGOS = ["MILP", "G1", "G1+LS", "G2", "G2+LS"]
+REPEATS = 3  # time = median of 3 runs
 
 
 def run_one(inst) -> dict:
@@ -29,21 +31,31 @@ def run_one(inst) -> dict:
     return sols
 
 
+def run_repeated(inst) -> tuple[dict, dict]:
+    # all algorithms are deterministic, so only the time changes between runs
+    runs = [run_one(inst) for _ in range(REPEATS)]
+    times = {a: statistics.median(r[a].solve_time for r in runs) for a in ALGOS}
+    return runs[0], times
+
+
 def main() -> None:
     rows = []
+    raw_gaps = {}
     for name in INSTANCES:
         inst = parse_orlib_cflp(ROOT / "data" / f"{name}.txt")
-        sols = run_one(inst)
+        sols, times = run_repeated(inst)
         best = sols["MILP"].objective
         for algo in ALGOS:
             s = sols[algo]
+            gap = 100 * (s.objective - best) / best
+            raw_gaps.setdefault(algo, []).append(gap)
             rows.append({
                 "instance": name,
                 "algorithm": algo,
                 "status": s.status,
-                "objective": round(s.objective, 2),
-                "gap_pct": round(100 * (s.objective - best) / best, 2) + 0.0,  # +0.0 avoids "-0.00"
-                "time_s": round(s.solve_time, 4),
+                "objective": round(s.objective, 3),  # 2 decimals turned x.325 into .32 / .33
+                "gap_pct": round(gap, 2) + 0.0,  # +0.0 avoids "-0.00"
+                "time_s": round(times[algo], 4),
             })
         print(f"done {name}", flush=True)
 
@@ -52,15 +64,13 @@ def main() -> None:
     head = f"{'inst':<8}{'MILP obj':>14}{'T_MILP':>8}" + "".join(f"{a:>9}" for a in ALGOS[1:])
     print(head + "   (gap %)")
     print("-" * len(head))
-    gaps = {a: [] for a in ALGOS[1:]}
     for name in INSTANCES:
         r = {x["algorithm"]: x for x in rows if x["instance"] == name}
         line = f"{name:<8}{r['MILP']['objective']:>14,.2f}{r['MILP']['time_s']:>8.3f}"
         for a in ALGOS[1:]:
-            gaps[a].append(r[a]["gap_pct"])
             line += f"{r[a]['gap_pct']:>9.2f}"
         print(line)
-    avg = "".join(f"{sum(g) / len(g):>9.2f}" for g in gaps.values())
+    avg = "".join(f"{statistics.mean(raw_gaps[a]):>9.2f}" for a in ALGOS[1:])
     print(f"{'avg':<8}{'':>22}{avg}")
     for a in ALGOS:
         ts = [x["time_s"] for x in rows if x["algorithm"] == a]
