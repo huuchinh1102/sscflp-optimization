@@ -14,9 +14,12 @@ def _make_solution(instance, open_fac, assign, t0, name) -> CFLPSolution:
     return CFLPSolution(open_fac, assign, obj, elapsed, name, "FEASIBLE")
 
 
-def greedy1(instance: CFLPInstance) -> CFLPSolution:
+def greedy1(instance: CFLPInstance, by_ratio: bool = True, pull_back: bool = True) -> CFLPSolution:
     """Open facilities one by one, each time the one with the lowest
-    (f_i + service cost) / demand served over the still unassigned customers."""
+    (f_i + service cost) / demand served over the still unassigned customers.
+    by_ratio=False sorts customers by c_ij instead of c_ij / d_j,
+    pull_back=False skips moving assigned customers to the new facility
+    (the two earlier versions, see scripts/greedy1_versions.py)."""
     t0 = time.perf_counter()
     m, n = instance.m, instance.n
     d, c, f, s = instance.demands, instance.costs, instance.fixed_costs, instance.capacities
@@ -32,9 +35,13 @@ def greedy1(instance: CFLPInstance) -> CFLPSolution:
             if open_fac[i]:
                 continue
             # cheapest per unit of demand first, keep the prefix with the best ratio
+            if by_ratio:
+                key = lambda j: c[i][j] / max(d[j], 1e-9)
+            else:
+                key = lambda j: c[i][j]
             cost, served, taken = f[i], 0.0, []
             best_i = None
-            for j in sorted(unassigned, key=lambda j: c[i][j] / max(d[j], 1e-9)):
+            for j in sorted(unassigned, key=key):
                 if served + d[j] > s[i]:
                     continue
                 cost += c[i][j]
@@ -55,12 +62,13 @@ def greedy1(instance: CFLPInstance) -> CFLPSolution:
             load[i] += d[j]
             unassigned.discard(j)
         # already assigned customers move to i if it is cheaper and i still has room
-        for j in range(n):
-            k = assign[j]
-            if k >= 0 and k != i and c[i][j] < c[k][j] and load[i] + d[j] <= s[i]:
-                assign[j] = i
-                load[k] -= d[j]
-                load[i] += d[j]
+        if pull_back:
+            for j in range(n):
+                k = assign[j]
+                if k >= 0 and k != i and c[i][j] < c[k][j] and load[i] + d[j] <= s[i]:
+                    assign[j] = i
+                    load[k] -= d[j]
+                    load[i] += d[j]
 
     # leftovers (no closed facility can take them): try slack of open ones
     for j in sorted(unassigned, key=lambda j: -d[j]):
