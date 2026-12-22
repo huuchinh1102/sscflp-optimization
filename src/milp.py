@@ -84,4 +84,5 @@ def solve_milp(
         solve_time=elapsed,
         algorithm=f"MILP({solver_name})",
         status=status,
+        bound=solver.Objective().BestBound(),
     )

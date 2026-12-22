@@ -37,3 +37,4 @@ class CFLPSolution:
     solve_time: float = 0.0
     algorithm: str = ""
     status: str = ""
+    bound: float = float("nan")  # MILP only: best lower bound found by the solver
