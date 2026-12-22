@@ -1,0 +1,14 @@
+instance,capacity,reasons
+cap41,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap42,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap43,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap44,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap51,10000.0,Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap81,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap82,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap83,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap84,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap111,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap112,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap113,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
+cap114,5000.0,Customer 10 demand (5495.0) exceeds every facility's capacity. | Customer 33 demand (12912.0) exceeds every facility's capacity.
