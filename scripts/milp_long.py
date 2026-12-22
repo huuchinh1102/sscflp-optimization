@@ -1,5 +1,6 @@
 # MILP on the large instances (capa/b/c) with a longer time limit than the benchmark.
 # Shows how far SCIP gets: best solution, its own lower bound, and the gap between them.
+# --match-ls gives MILP the same time local search used (G1+LS + G2+LS, from benchmark.csv).
 from __future__ import annotations
 
 import argparse
@@ -17,10 +18,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--time-limit", type=float, default=600.0, help="seconds per instance")
     ap.add_argument("--instances", nargs="*", help="e.g. capb_5000 capc_7250 (default: all 12)")
+    ap.add_argument("--match-ls", action="store_true", help="time limit = time of G1+LS plus G2+LS")
     args = ap.parse_args()
 
     optima = parse_capopt(ROOT / "data" / "capopt.txt")
-    out = ROOT / "results" / f"milp_long_{int(args.time_limit)}s.csv"
+    ls_time: dict[str, float] = {}
+    if args.match_ls:
+        with (ROOT / "results" / "benchmark.csv").open() as f:
+            for r in csv.DictReader(f):
+                if r["algorithm"] in ("G1+LS", "G2+LS"):
+                    ls_time[r["instance"]] = ls_time.get(r["instance"], 0.0) + float(r["time_s"])
+        out = ROOT / "results" / "milp_equal_time.csv"
+    else:
+        out = ROOT / "results" / f"milp_long_{int(args.time_limit)}s.csv"
     fields = ["instance", "time_limit", "status", "objective", "bound", "milp_gap_pct", "open", "time_s"]
     if not out.exists():
         with out.open("w", newline="") as f:
@@ -32,7 +42,8 @@ def main() -> None:
             if args.instances and f"{big}_{cap}" not in args.instances:
                 continue
             inst = parse_orlib_cflp(ROOT / "data" / f"{big}.txt", capacity_override=cap)
-            sol = solve_milp(inst, time_limit=args.time_limit)
+            limit = round(ls_time[f"{big}_{cap}"], 1) if args.match_ls else args.time_limit
+            sol = solve_milp(inst, time_limit=limit)
             if sol.status in ("OPTIMAL", "FEASIBLE"):
                 ok, errs, _ = verify_solution(inst, sol)
                 if not ok:
@@ -41,7 +52,7 @@ def main() -> None:
             gap = 100 * (sol.objective - sol.bound) / sol.objective if sol.objective < float("inf") else float("nan")
             row = {
                 "instance": f"{big}_{cap}",
-                "time_limit": args.time_limit,
+                "time_limit": limit,
                 "status": sol.status,
                 "objective": round(sol.objective, 3),
                 "bound": round(sol.bound, 3),
