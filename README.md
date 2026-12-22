@@ -58,50 +58,61 @@ Average gap (%) and time (s):
 | Group | MILP | Greedy 1 | G1 + LS | Greedy 2 | G2 + LS |
 |---|---:|---:|---:|---:|---:|
 | $s_i = 15000$, gap | 0 (all optimal) | 12.26 | 0.28 | 7.77 | 0.70 |
-| $s_i = 15000$, time | 0.169 | 0.003 | 0.015 | 0.0001 | 0.007 |
+| $s_i = 15000$, time | 0.189 | 0.004 | 0.016 | 0.0001 | 0.007 |
 | $s_i = 58268$, gap | 0 (all optimal) | 12.56 | 0.04 | 2.27 | 0.11 |
-| $s_i = 58268$, time | 0.013 | 0.004 | 0.016 | 0.0001 | 0.006 |
-| capa/b/c, gap vs LB | 582.64 | 9.04 | 2.44 | 148.84 | 1.63 |
-| capa/b/c, time | 61.65 | 0.626 | 3.964 | 0.040 | 31.05 |
+| $s_i = 58268$, time | 0.015 | 0.004 | 0.017 | 0.0001 | 0.006 |
+| capa/b/c, gap | 166.22 | 9.04 | 2.44 | 148.84 | 1.63 |
+| capa/b/c, time | 56.646 | 0.120 | 0.771 | 0.0073 | 6.022 |
 
-capa/b/c per configuration (gap % vs the `capopt` lower bound):
+capa/b/c per configuration. The first five columns are gap % (vs `capopt`, except capa_14000 where
+MILP is optimal). MILP is also run with two other time limits (`scripts/milp_long.py`):
+"equal time" gives MILP the time of G1 + LS plus G2 + LS (5–9 s) and shows its cost divided by the best
+local search cost; "600 s" shows how much MILP is better (−) or worse (+) than the best local search, in %.
 
-| Config | MILP 60 s | Greedy 1 | G1 + LS | Greedy 2 | G2 + LS |
-|---|---:|---:|---:|---:|---:|
-| capa_8000 | 841.74 | 9.56 | 3.40 | 111.65 | 0.81 |
-| capa_10000 | 882.74 | 6.60 | 2.71 | 103.25 | 1.05 |
-| capa_12000 | 919.97 | 12.71 | 5.80 | 106.27 | 3.60 |
-| capa_14000 | 955.91 | 13.10 | 3.78 | 119.57 | 0.01 |
-| capb_5000 | 450.07 | 7.83 | 1.83 | 160.03 | 3.60 |
-| capb_6000 | 462.19 | 8.24 | 3.12 | 163.54 | 2.94 |
-| capb_7000 | 469.15 | 6.70 | 1.66 | 157.09 | 1.31 |
-| capb_8000 | 474.19 | 7.34 | 3.23 | 172.41 | 1.49 |
-| capc_5000 | 380.32 | 8.44 | 2.58 | 171.54 | 1.20 |
-| capc_5750 | 383.49 | 8.71 | 0.07 | 180.60 | 2.58 |
-| capc_6500 | 385.66 | 9.58 | 0.52 | 176.13 | 0.41 |
-| capc_7250 | 386.20 | 9.70 | 0.63 | 164.00 | 0.57 |
-
-MILP with a 600 s limit (`python scripts/milp_long.py`, results in `results/milp_long_600s.csv`):
-4 of 12 configurations reach OPTIMAL (capa_14000 in 21 s, capc_7250 159 s, capb_8000 382 s,
-capc_6500 408 s), 4 stop with a SCIP gap of 0.22–1.97 %, and 4 (capa_8000, capa_10000, capb_6000,
-capb_7000) still have a gap of 24–34 %. Compared with the best local search result, MILP is better
-on 8 configurations (by at most 3.14 %) and 27–49 % worse on the other 4. OPTIMAL here means the
-gap is within OR-Tools' default relative tolerance of 0.01 %.
+| Config | MILP 60 s | Greedy 1 | G1 + LS | Greedy 2 | G2 + LS | MILP equal time | MILP 600 s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| capa_8000 | 841.74 | 9.56 | 3.40 | 111.65 | 0.81 | 9.3× | -0.44 |
+| capa_10000 | 882.74 | 6.60 | 2.71 | 103.25 | 1.05 | 9.7× | -0.49 |
+| capa_12000 | 21.27 | 12.71 | 5.80 | 106.27 | 3.60 | 9.8× | -3.14 |
+| capa_14000 | 0.00 | 13.09 | 3.77 | 119.56 | 0.00 | 10.6× | -0.0005 |
+| capb_5000 | 57.06 | 7.83 | 1.83 | 160.03 | 3.60 | 5.4× | -1.68 |
+| capb_6000 | 49.81 | 8.24 | 3.12 | 163.54 | 2.94 | 5.5× | +45.35 |
+| capb_7000 | 50.48 | 6.70 | 1.66 | 157.09 | 1.31 | 5.6× | +48.53 |
+| capb_8000 | 29.46 | 7.34 | 3.23 | 172.41 | 1.49 | 5.7× | -1.45 |
+| capc_5000 | 13.95 | 8.44 | 2.58 | 171.54 | 1.20 | 4.7× | -0.49 |
+| capc_5750 | 25.39 | 8.71 | 0.07 | 180.60 | 2.58 | 4.8× | -0.07 |
+| capc_6500 | 11.72 | 9.58 | 0.52 | 176.13 | 0.41 | 4.8× | -0.41 |
+| capc_7250 | 10.95 | 9.70 | 0.63 | 164.00 | 0.57 | 4.8× | -0.57 |
 
 What the tables show:
 - On the 50-customer files MILP finds the optimum in under 1 s, so it is the best choice there.
   Local search gets close (G1 + LS reaches the optimum on 9/12 files with $s_i = 58268$).
-- On 100 × 1000 MILP does not finish in 60 s: SCIP stops with a feasible solution that opens almost
-  every facility. Both greedy + local search runs are far better there; G2 + LS is best on 10 of 12.
-  With 10 minutes MILP catches up on most configurations, but not all of them.
-- Greedy 2 alone is bad on capa/b/c: it opens few facilities (7–11), but they are picked by the
+- On 100 × 1000, local search gets within ~2 % of the lower bound in under 10 s; G2 + LS is best on 10 of 12.
+  Given the same time, MILP only returns its first solution (98–100 open facilities, 4.7–10.6× more
+  expensive). With 60 s it solves 1 configuration and is still worse on 11 of 12. With 600 s it reaches
+  OPTIMAL on 4 and beats local search on 10 of 12, but by at most 3.14 %.
+- When MILP stops on the time limit, its result depends on how much work it got done, so it changes
+  between runs and between machines. Greedy and local search are deterministic.
+- Greedy 2 alone is bad on capa/b/c: it opens few facilities (4–11), but they are picked by the
   first customers, mostly by opening cost, so the rest are served from far away. It is still a
   good start for local search. Greedy 1 is the better start on the small files.
 - Local search stops at a local optimum: on a small 2×3 test case it stops at 270 while the optimum
   is 262, because escaping needs two customers to swap facilities at the same time.
 
-`scripts/greedy1_versions.py` compares three versions of Greedy 1 on the $s_i = 15000$ files
-(sort by $c_{ij}$: 27.61 %, sort by $c_{ij}/d_j$: 13.69 %, plus pulling customers back: 12.26 %).
+`scripts/greedy1_versions.py` compares three versions of Greedy 1 on all 36 configurations
+(`results/greedy1_versions.csv`). Average gap %:
+
+| Group | sort by $c_{ij}$ | sort by $c_{ij}/d_j$ | + pull customers back (final) |
+|---|---:|---:|---:|
+| $s_i = 15000$ | 27.61 | 13.69 | 12.26 |
+| $s_i = 58268$ | 28.06 | 14.02 | 12.56 |
+| capa/b/c | 26.09 | 14.06 | 9.04 |
+
+Timing note: Windows 11 slows down background processes when the screen is off or the window is
+covered (power throttling); in one run this made the same local search 4–5× slower. The numbers above
+were measured with `python scripts/run_no_throttle.py scripts/benchmark.py`, which turns that off
+for the process. The 600 s column is the exception: 10 of its 12 runs were made before this was
+found (early morning, screen on, nobody using the machine).
 
 ## Note on the data
 
@@ -123,7 +134,8 @@ src/
 scripts/
   download_data.py
   benchmark.py     runs all 40 files, writes results/benchmark.csv and results/infeasible.csv
-  milp_long.py     MILP with a longer time limit on capa/b/c, writes results/milp_long_600s.csv
+  milp_long.py     MILP on capa/b/c with 600 s, or with the local search time (--match-ls)
+  run_no_throttle.py  runs another script with Windows power throttling off (for timing)
   greedy1_versions.py  compares the three Greedy 1 versions
 tests/
   test_step1.py … test_step4.py
@@ -139,7 +151,8 @@ pip install -r requirements.txt
 python scripts/download_data.py --all   # data goes to data/
 python tests/test_step4.py              # or any test_stepN.py
 python scripts/benchmark.py             # --only small|large, --time-limit 60
-python scripts/milp_long.py             # --time-limit 600, --instances capa_8000 ...
+python scripts/milp_long.py             # --time-limit 600, --instances capa_8000 ..., --match-ls
+python scripts/run_no_throttle.py scripts/benchmark.py   # same, with Windows throttling off
 ```
 
 ## References
