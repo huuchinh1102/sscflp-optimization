@@ -157,6 +157,5 @@ python scripts/run_no_throttle.py scripts/benchmark.py   # same, with Windows th
 
 ## References
 
-- J. E. Beasley (1988), "An algorithm for solving large capacitated warehouse location problems",
-  European Journal of Operational Research 33(3), 314–325.
 - OR-Library, capacitated warehouse location: https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html
+- OR-Tools, linear optimization: https://developers.google.com/optimization/lp
